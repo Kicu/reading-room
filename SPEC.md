@@ -10,6 +10,7 @@ A personal catalogue of interesting articles from the internet. A Google spreads
 - Add an article with one command, run by me or by an agent.
 - Browse the catalogue in a local web app, grouped by genre, and click through to the original article.
 - Run the app on any of my machines with minimal setup.
+- Publish a public, read-only copy of the catalogue to GitHub Pages, built from the sheet.
 
 **Not in MVP 1**
 
@@ -17,7 +18,7 @@ A personal catalogue of interesting articles from the internet. A Google spreads
 - Filtering, search, sorting controls.
 - Adding or editing articles from the UI.
 - Reading article content inside the app.
-- Phone access or any hosting.
+- Any hosting other than the static GitHub Pages copy.
 - Any code that creates, deletes or sets up the spreadsheet.
 
 ## Storage
@@ -87,6 +88,7 @@ One TypeScript repo with three parts.
 | `sheet` module | Auth, read both tabs, validate, append one article row. The only part that knows about Google. |
 | `add` command | Fetch page metadata and append a row through the `sheet` module. The only writer. |
 | App | Node server holding the sheet in memory, plus a Vite + React UI. Read-only. |
+| Static build | Reads the sheet once and bundles the UI with a snapshot of it, for GitHub Pages. Read-only. |
 
 ### `sheet` module
 
@@ -132,6 +134,24 @@ Usage: `add <url> [--genre] [--tags] [--note] [--title] [--description] [--image
 - The only control on the page is a refresh button.
 - Malformed sheet: an error page naming the tab, row and column, instead of the catalogue.
 
+### Static build
+
+Usage: `npm run build`
+
+- Reads the sheet through the `sheet` module, then writes the built UI and an `articles.json` snapshot to `dist/`.
+- The snapshot has the same shape as a successful `/api/articles` response; the static UI loads it instead of the API.
+- Asset paths are relative, so the site works under any path, such as `<user>.github.io/reading-room/`.
+- The static UI has no refresh button: the snapshot only changes when the site is rebuilt.
+- Malformed sheet: the build fails and names the tab, row and column, so the last good deploy stays live.
+
+### Deploy
+
+Usage: `npm run deploy`
+
+- Runs on my machine only. The service account key never leaves it and is never stored on GitHub.
+- Runs the typecheck, the tests and the static build, then force-pushes `dist/` as a single commit to the `gh-pages` branch of `origin`. That branch holds only the latest build.
+- GitHub Pages serves the `gh-pages` branch. The site changes only when I deploy.
+
 ## Setup on a new machine
 
 1. Clone the repo and install dependencies.
@@ -175,4 +195,3 @@ Usage: `add <url> [--genre] [--tags] [--note] [--title] [--description] [--image
 - Filtering and search.
 - Adding articles and marking them read from the UI.
 - Saving article content for in-app reading and protection against link rot.
-- Phone access through a hosted version.

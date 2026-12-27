@@ -4,6 +4,8 @@
   "scripts": {
     "add": "tsx src/add/index.ts",
     "start": "tsx src/server/main.ts",
+    "build": "tsx src/build/main.ts",
+    "deploy": "npm run typecheck && npm test && npm run build && tsx src/build/deploy.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
