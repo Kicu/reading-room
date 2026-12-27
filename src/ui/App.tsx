@@ -3,11 +3,15 @@ import type { ArticlesResponse } from "../server/cache";
 import type { Article } from "../sheet/parse";
 import { toSections } from "./sections";
 
+// The static build serves a snapshot taken at build time; there is no server to refresh from.
+const IS_STATIC = import.meta.env.PROD;
+
 const dateFormat = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 async function fetchArticles(refresh: boolean): Promise<ArticlesResponse> {
   try {
-    const response = await fetch(refresh ? "/api/articles?refresh=1" : "/api/articles");
+    const url = IS_STATIC ? "articles.json" : refresh ? "/api/articles?refresh=1" : "/api/articles";
+    const response = await fetch(url);
     return await response.json();
   } catch {
     return { ok: false, message: "The Reading Room server is not responding." };
@@ -32,9 +36,11 @@ export function App() {
     <div className="page">
       <header className="masthead">
         <h1>Reading Room</h1>
-        <button type="button" className="refresh" onClick={() => load(true)} disabled={loading}>
-          {loading && data ? "Refreshing…" : "Refresh"}
-        </button>
+        {!IS_STATIC && (
+          <button type="button" className="refresh" onClick={() => load(true)} disabled={loading}>
+            {loading && data ? "Refreshing…" : "Refresh"}
+          </button>
+        )}
       </header>
       <main>{data ? <Content data={data} /> : <p className="status">Loading…</p>}</main>
     </div>

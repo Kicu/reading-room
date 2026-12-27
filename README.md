@@ -17,6 +17,14 @@ The spreadsheet ID and the default genre are in [config.json](config.json). The 
 
 `npm start` serves the catalogue. The sheet is kept in memory and re-pulled when the copy is older than five minutes, or when you press Refresh. If the sheet is malformed, the page names the tab, row and column to fix.
 
+## Public site on GitHub Pages
+
+`npm run build` reads the sheet and writes a static copy of the catalogue to `dist/`: the UI plus an `articles.json` snapshot. It needs `GOOGLE_APPLICATION_CREDENTIALS`, like `npm start`. If the sheet is malformed, the build fails and names the tab, row and column.
+
+`npm run deploy` runs the typecheck, the tests and the build, then force-pushes `dist/` to the `gh-pages` branch. Everything runs locally, so the key is never shared with GitHub. The site only changes when you deploy, so run it after adding articles.
+
+One-time setup, after the first deploy: in the repo's **Settings → Pages**, set **Source** to **Deploy from a branch**, branch `gh-pages`, folder `/ (root)`. The site is then at https://kicu.github.io/reading-room/.
+
 ## Adding an article
 
 ```
