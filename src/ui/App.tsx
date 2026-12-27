@@ -35,7 +35,10 @@ export function App() {
   return (
     <div className="page">
       <header className="masthead">
-        <h1>Reading Room</h1>
+        <div>
+          <h1>Reading Room</h1>
+          <p className="subtitle">Curated list of articles and webpages that I fancy</p>
+        </div>
         {!IS_STATIC && (
           <button type="button" className="refresh" onClick={() => load(true)} disabled={loading}>
             {loading && data ? "Refreshing…" : "Refresh"}
